@@ -1,0 +1,16 @@
+{
+  "grade": "6上",
+  "subjects": [
+    {"id":"chinese","name":"國語","emoji":"📖","default":"nanyi"},
+    {"id":"math","name":"數學","emoji":"🔢","default":"kangxuan"},
+    {"id":"social","name":"社會","emoji":"🌏","default":"kangxuan"},
+    {"id":"science","name":"自然","emoji":"🔬","default":"nanyi"}
+  ],
+  "versions": {"nanyi":"南一","kangxuan":"康軒","hanlin":"翰林"},
+  "available": {
+    "chinese":["nanyi"],
+    "math":["kangxuan"],
+    "social":["kangxuan"],
+    "science":["nanyi"]
+  }
+}
