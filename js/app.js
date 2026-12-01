@@ -56,7 +56,7 @@ const Store = {
 async function loadBank(subj, ver){
   const bk = `${subj}-${ver}`;
   if (BANK[bk]) return BANK[bk];
-  const r = await fetch(`data/${bk}.json?v=1`);
+  const r = await fetch(`data/${bk}.json?v=3`);
   if (!r.ok) throw new Error('題庫載入失敗：' + bk);
   const d = await r.json();
   d.bk = bk;
@@ -359,7 +359,7 @@ function viewSettings(){
     html += `<div class="ver-row"><span class="nm">${s.emoji} ${s.name}</span><div class="chips">${Object.keys(CAT.versions).map(v =>
       `<button class="chip ${v === cur ? 'on' : ''}" data-s="${s.id}" data-v="${v}" ${avail.includes(v) ? '' : 'disabled'}>${CAT.versions[v]}</button>`).join('')}</div></div>`;
   });
-  html += `</div><p class="muted center">灰色的版本題庫還沒上傳，之後會陸續加入。<br>預設：國語南一、數學康軒、社會康軒、自然南一</p>`;
+  html += `</div><p class="muted center">三個版本都可以選，請選孩子學校用的版本。<br>預設：國語南一、數學康軒、社會康軒、自然南一</p>`;
   $app.innerHTML = html;
   $app.querySelectorAll('.chip').forEach(b => b.onclick = () => { Cookie.set('g6ver_' + b.dataset.s, b.dataset.v); viewSettings(); });
 }
@@ -391,7 +391,7 @@ window.addEventListener('hashchange', route);
 
 (async () => {
   Store.load();
-  try { CAT = await (await fetch('data/index.json?v=1')).json(); }
+  try { CAT = await (await fetch('data/index.json?v=3')).json(); }
   catch { $app.innerHTML = '<div class="empty"><div class="e">📡</div>無法載入，請確認網路連線</div>'; return; }
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
