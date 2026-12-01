@@ -56,7 +56,7 @@ const Store = {
 async function loadBank(subj, ver){
   const bk = `${subj}-${ver}`;
   if (BANK[bk]) return BANK[bk];
-  const r = await fetch(`data/${bk}.json?v=3`);
+  const r = await fetch(`data/${bk}.json?v=4`);
   if (!r.ok) throw new Error('題庫載入失敗：' + bk);
   const d = await r.json();
   d.bk = bk;
@@ -207,11 +207,13 @@ async function viewUnit(subj, uid, tab){
     html += `<button class="btn" id="toQuiz">看完了，開始練習 ›</button>`;
   } else {
     const wrongHere = Store.wrongList().filter(w => w.bk === d.bk && w.uid === uid);
-    html += `<div class="card center"><div class="muted">本單元共 ${qs.length} 題${pr?.best != null ? `・最佳 ${pr.best} 分` : ''}</div></div>
+    const own = u.questions || [], ext = u.extra || [];
+    html += `<div class="card center"><div class="muted">本版本 ${own.length} 題${ext.length ? `＋其他版本 ${ext.length} 題` : ''}${pr?.best != null ? `・最佳 ${pr.best} 分` : ''}</div></div>
       <div class="start">
         <button class="btn" data-n="10">隨機 10 題</button>
         ${qs.length > 20 ? `<button class="btn ghost" data-n="20">隨機 20 題</button>` : ''}
-        <button class="btn ghost" data-n="0">全部 ${qs.length} 題（模擬考）</button>
+        <button class="btn ghost" data-n="0">本版本全部 ${own.length} 題（模擬考）</button>
+        ${ext.length ? `<button class="btn ghost" data-n="-1">其他版本加強練習（隨機 ${Math.min(20, ext.length)} 題）</button>` : ''}
         ${wrongHere.length ? `<button class="btn ghost" id="redoWrong">重做本單元錯題（${wrongHere.length}）</button>` : ''}
       </div><p class="muted center">寫完全部再交卷，交卷後會逐題說明答錯的地方。</p>`;
   }
@@ -219,7 +221,8 @@ async function viewUnit(subj, uid, tab){
   $app.querySelectorAll('.seg button').forEach(b => b.onclick = () => history.replaceState(null, '', `#/unit/${subj}/${uid}/${b.dataset.t}`) || viewUnit(subj, uid, b.dataset.t));
   const tq = document.getElementById('toQuiz'); if (tq) tq.onclick = () => go(`/unit/${subj}/${uid}/quiz`);
   $app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
-    const n = +b.dataset.n; const picked = n ? shuffle(qs).slice(0, n) : shuffle(qs);
+    const n = +b.dataset.n;
+    const picked = n > 0 ? shuffle(qs).slice(0, n) : n < 0 ? shuffle(u.extra || []).slice(0, 20) : shuffle(u.questions || []);
     startQuiz({title:`${u.no} ${u.title}`, items: picked.map(q => ({bk:d.bk, subj, uid, q})), mode:'unit', unit:{bk:d.bk, uid}, subj});
   });
   const rw = document.getElementById('redoWrong');
@@ -391,7 +394,7 @@ window.addEventListener('hashchange', route);
 
 (async () => {
   Store.load();
-  try { CAT = await (await fetch('data/index.json?v=3')).json(); }
+  try { CAT = await (await fetch('data/index.json?v=4')).json(); }
   catch { $app.innerHTML = '<div class="empty"><div class="e">📡</div>無法載入，請確認網路連線</div>'; return; }
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

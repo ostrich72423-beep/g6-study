@@ -1,5 +1,5 @@
 // 網路優先：有網路時永遠拿最新題庫，離線時用快取
-const CACHE = 'g6-v3';
+const CACHE = 'g6-v4';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
